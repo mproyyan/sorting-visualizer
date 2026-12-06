@@ -5,7 +5,8 @@ export type AlgorithmId =
   | 'gnome-sort'
   | 'shaker-sort'
   | 'odd-even-sort'
-  | 'pancake-sort';
+  | 'pancake-sort'
+  | 'quick-sort';
 
 export type LanguageId = 'go';
 

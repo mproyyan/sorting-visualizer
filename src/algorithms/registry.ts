@@ -4,6 +4,7 @@ import { gnomeSortAlgorithm } from './gnomeSort';
 import { insertionSortAlgorithm } from './insertionSort';
 import { oddEvenSortAlgorithm } from './oddEvenSort';
 import { pancakeSortAlgorithm } from './pancakeSort';
+import { quickSortAlgorithm } from './quickSort';
 import { selectionSortAlgorithm } from './selectionSort';
 import { shakerSortAlgorithm } from './shakerSort';
 
@@ -15,6 +16,7 @@ export const ALGORITHMS: Record<AlgorithmId, AlgorithmDefinition> = {
   'shaker-sort': shakerSortAlgorithm,
   'odd-even-sort': oddEvenSortAlgorithm,
   'pancake-sort': pancakeSortAlgorithm,
+  'quick-sort': quickSortAlgorithm,
 };
 
 export const ALGORITHM_LIST: AlgorithmDefinition[] = [
@@ -25,6 +27,7 @@ export const ALGORITHM_LIST: AlgorithmDefinition[] = [
   shakerSortAlgorithm,
   oddEvenSortAlgorithm,
   pancakeSortAlgorithm,
+  quickSortAlgorithm,
 ];
 
 export const LANGUAGE_LABELS: Record<LanguageId, string> = {
