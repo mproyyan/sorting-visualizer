@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, RotateCcw, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { ALGORITHM_LIST, LANGUAGE_LABELS } from '../algorithms/registry';
 import type { AlgorithmId, LanguageId } from '../types/visualizer';
 import { MAX_ARRAY_SIZE, MIN_ARRAY_SIZE, parseCustomArray } from '../utils/arrayHelpers';
@@ -16,6 +16,7 @@ interface TopBarProps {
   onShuffle: () => void;
   onApplyCustomArray: (values: number[]) => void;
   onReset: () => void;
+  onJumpToGuide: () => void;
 }
 
 export function TopBar({
@@ -30,6 +31,7 @@ export function TopBar({
   onShuffle,
   onApplyCustomArray,
   onReset,
+  onJumpToGuide,
 }: TopBarProps) {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [rawInput, setRawInput] = useState('');
@@ -105,6 +107,15 @@ export function TopBar({
               ))}
             </select>
           </div>
+
+          <button
+            type="button"
+            onClick={onJumpToGuide}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#FAFAFB] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
+            Cara kerja
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">

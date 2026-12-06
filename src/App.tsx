@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ALGORITHMS } from './algorithms/registry';
+import { AlgorithmGuide } from './components/AlgorithmGuide';
 import { CodeInspector } from './components/CodeInspector';
 import { PlaybackControls, SPEED_OPTIONS } from './components/PlaybackControls';
 import { TopBar } from './components/TopBar';
@@ -35,6 +36,7 @@ export default function App() {
 
   const clampedStepIndex = Math.min(stepIndex, Math.max(0, steps.length - 1));
   const currentStep = steps[clampedStepIndex];
+  const finalStep = steps[steps.length - 1];
   const isLastStep = clampedStepIndex >= steps.length - 1;
 
   useEffect(() => {
@@ -123,6 +125,10 @@ export default function App() {
     setAlgorithmId(id);
   }, []);
 
+  const handleJumpToGuide = useCallback(() => {
+    document.getElementById('algorithm-guide')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -156,7 +162,7 @@ export default function App() {
   }, [handleNext, handlePrev, handleReset, handleTogglePlay]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFB] text-[#111827] lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-[#FAFAFB] text-[#111827]">
       <TopBar
         algorithmId={algorithmId}
         onAlgorithmChange={handleAlgorithmChange}
@@ -169,9 +175,10 @@ export default function App() {
         onShuffle={handleShuffle}
         onApplyCustomArray={handleApplyCustomArray}
         onReset={handleReset}
+        onJumpToGuide={handleJumpToGuide}
       />
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
+      <main className="grid min-h-0 grid-cols-1 lg:h-[calc(100vh-53px)] lg:min-h-[560px] lg:grid-cols-[1.15fr_0.85fr]">
         {/* Left pane: Visual Stage + Playback Controls */}
         <section
           aria-label="Sorting visualization"
@@ -207,6 +214,13 @@ export default function App() {
           <VariableWatch step={currentStep} />
         </aside>
       </main>
+
+      <AlgorithmGuide
+        algorithm={algorithm}
+        arraySize={sourceValues.length}
+        totalComparisons={finalStep.comparisonsCount}
+        totalSwaps={finalStep.swapsCount}
+      />
     </div>
   );
 }

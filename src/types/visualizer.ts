@@ -82,6 +82,53 @@ export interface CodeImplementation {
   getInlineAnnotations: (step: SortStep) => Record<number, string>;
 }
 
+export interface AlgorithmComplexity {
+  best: string;
+  average: string;
+  worst: string;
+  space: string;
+  stable: boolean;
+  inPlace: boolean;
+}
+
+export interface AlgorithmGuideStep {
+  title: string;
+  detail: string;
+}
+
+export interface ComplexityCaseDetail {
+  label: 'Best' | 'Average' | 'Worst';
+  notation: string;
+  condition: string;
+  explanation: string;
+}
+
+export interface ComplexityScalePoint {
+  n: number;
+  operations: string;
+  note: string;
+}
+
+export interface BigOAnalysis {
+  summary: string;
+  timeFormula: string;
+  timeDerivation: string;
+  cases: ComplexityCaseDetail[];
+  spaceExplanation: string;
+  growthLabel: string;
+  growthPoints: ComplexityScalePoint[];
+  describeCurrentRun?: (n: number, comparisons: number, swaps: number) => string;
+}
+
+export interface AlgorithmExplanation {
+  tagline: string;
+  overview: string;
+  howItWorks: AlgorithmGuideStep[];
+  complexity: AlgorithmComplexity;
+  notes: string[];
+  bigO: BigOAnalysis;
+}
+
 export interface AlgorithmDefinition {
   id: AlgorithmId;
   name: string;
@@ -89,4 +136,5 @@ export interface AlgorithmDefinition {
   spaceComplexity: string;
   generateSteps: (values: number[]) => SortStep[];
   implementations: Partial<Record<LanguageId, CodeImplementation>>;
+  explanation: AlgorithmExplanation;
 }

@@ -276,4 +276,87 @@ export const bubbleSortAlgorithm: AlgorithmDefinition = {
   implementations: {
     go: goImplementation,
   },
+  explanation: {
+    tagline:
+      'Membandingkan elemen bersebelahan dan menukarnya berulang kali hingga nilai terbesar mengapung ke ujung kanan.',
+    overview:
+      'Bubble Sort bekerja dengan menyisir array dari kiri ke kanan dalam beberapa putaran (pass). Pada setiap langkah, dua elemen yang bersebelahan (arr[j] dan arr[j+1]) dibandingkan — jika elemen kiri lebih besar, posisinya ditukar. Setelah satu pass selesai, elemen terbesar pada area yang belum terurut dipastikan sudah berada di posisi akhirnya di sebelah kanan.',
+    howItWorks: [
+      {
+        title: 'Tentukan batas pass (loop i)',
+        detail:
+          'Loop luar i berjalan dari 0 hingga n - 1. Setiap pass ke-i menandakan ada i elemen di ujung kanan yang sudah terurut permanen.',
+      },
+      {
+        title: 'Bandingkan pasangan bersebelahan (loop j)',
+        detail:
+          'Loop dalam j bergerak dari 0 sampai n - i - 2 untuk memeriksa pasangan arr[j] dan arr[j+1] yang belum terkunci.',
+      },
+      {
+        title: 'Tukar posisi jika tidak berurutan',
+        detail:
+          'Jika arr[j] > arr[j+1], kedua nilai ditukar sehingga elemen yang lebih besar terdorong selangkah ke kanan.',
+      },
+      {
+        title: 'Kunci elemen terbesar & ulangi',
+        detail:
+          'Setelah loop dalam selesai, indeks n - 1 - i terkunci sebagai posisi akhir (sorted). Proses berlanjut hingga seluruh array terurut.',
+      },
+    ],
+    complexity: {
+      best: 'O(n²)',
+      average: 'O(n²)',
+      worst: 'O(n²)',
+      space: 'O(1)',
+      stable: true,
+      inPlace: true,
+    },
+    notes: [
+      'Cocok untuk mempelajari mekanisme dasar perbandingan, pertukaran (swap), dan nested loop.',
+      'Bersifat in-place (hanya butuh memori tambahan O(1)) dan stable (urutan relatif elemen bernilai sama tetap terjaga).',
+      'Pada implementasi dasar tanpa flag early-exit, array yang sudah terurut tetap diperiksa penuh (best-case O(n²)). Dengan tambahan flag swapped, best-case dapat ditekan menjadi O(n).',
+    ],
+    bigO: {
+      summary:
+        'Notasi Big O menggambarkan bagaimana jumlah operasi (waktu) dan memori tambahan (ruang) tumbuh saat ukuran array n membesar.',
+      timeFormula: '(n - 1) + (n - 2) + ... + 1 = n(n - 1) / 2  →  O(n²)',
+      timeDerivation:
+        'Pada pass pertama terjadi n - 1 perbandingan, pass kedua n - 2, dan seterusnya hingga 1. Totalnya n(n - 1) / 2 = (n² - n) / 2. Dalam Big O, faktor konstanta (1/2) dan suku berderajat lebih rendah (-n) diabaikan karena saat n besar suku n² yang mendominasi.',
+      cases: [
+        {
+          label: 'Best',
+          notation: 'O(n²)',
+          condition: 'Array sudah terurut (mis. [1, 2, 3, 4, 5])',
+          explanation:
+            'Pada kode Go standar tanpa flag early-exit, kedua loop tetap berjalan penuh sehingga terjadi n(n - 1) / 2 perbandingan dan 0 swap. Jika ditambah flag swapped untuk berhenti saat 1 pass tanpa swap, best-case membaik menjadi O(n).',
+        },
+        {
+          label: 'Average',
+          notation: 'O(n²)',
+          condition: 'Urutan elemen acak',
+          explanation:
+            'Perbandingan selalu tetap n(n - 1) / 2, sementara jumlah swap rata-rata sekitar setengahnya (~n(n - 1) / 4). Pertumbuhan operasi tetap kuadratik.',
+        },
+        {
+          label: 'Worst',
+          notation: 'O(n²)',
+          condition: 'Array terurut terbalik (mis. [5, 4, 3, 2, 1])',
+          explanation:
+            'Setiap perbandingan arr[j] > arr[j+1] selalu bernilai true, sehingga baik perbandingan maupun swap mencapai batas maksimum n(n - 1) / 2.',
+        },
+      ],
+      spaceExplanation:
+        'Bubble Sort bekerja secara in-place: elemen ditukar langsung di dalam slice arr tanpa membuat array baru. Memori tambahan hanya berupa beberapa variabel skalar tetap (n, i, j) sehingga kebutuhan ruang selalu konstan O(1) berapapun besarnya n.',
+      growthLabel:
+        'Skala pertumbuhan O(n²) — saat ukuran input naik 10×, jumlah perbandingan naik sekitar 100×.',
+      growthPoints: [
+        { n: 10, operations: '45', note: 'Sangat cepat, masih ideal untuk demo' },
+        { n: 100, operations: '4.950', note: 'Naik ~110× dari n = 10' },
+        { n: 1000, operations: '499.500', note: 'Mulai terasa lambat dibanding O(n log n)' },
+        { n: 10000, operations: '49.995.000', note: 'Tidak praktis untuk data skala besar' },
+      ],
+      describeCurrentRun: (n, comparisons, swaps) =>
+        `Array saat ini (n = ${n}): ${n} × ${Math.max(0, n - 1)} / 2 = ${comparisons} perbandingan dan ${swaps} swap.`,
+    },
+  },
 };
