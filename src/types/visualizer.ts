@@ -1,4 +1,8 @@
-export type AlgorithmId = 'bubble-sort' | 'selection-sort' | 'insertion-sort';
+export type AlgorithmId =
+  | 'bubble-sort'
+  | 'selection-sort'
+  | 'insertion-sort'
+  | 'gnome-sort';
 
 export type LanguageId = 'go';
 
