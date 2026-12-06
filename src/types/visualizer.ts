@@ -7,7 +7,8 @@ export type AlgorithmId =
   | 'odd-even-sort'
   | 'pancake-sort'
   | 'quick-sort'
-  | 'heap-sort';
+  | 'heap-sort'
+  | 'merge-sort';
 
 export type LanguageId = 'go';
 

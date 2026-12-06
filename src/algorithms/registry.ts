@@ -3,6 +3,7 @@ import { bubbleSortAlgorithm } from './bubbleSort';
 import { gnomeSortAlgorithm } from './gnomeSort';
 import { heapSortAlgorithm } from './heapSort';
 import { insertionSortAlgorithm } from './insertionSort';
+import { mergeSortAlgorithm } from './mergeSort';
 import { oddEvenSortAlgorithm } from './oddEvenSort';
 import { pancakeSortAlgorithm } from './pancakeSort';
 import { quickSortAlgorithm } from './quickSort';
@@ -19,6 +20,7 @@ export const ALGORITHMS: Record<AlgorithmId, AlgorithmDefinition> = {
   'pancake-sort': pancakeSortAlgorithm,
   'quick-sort': quickSortAlgorithm,
   'heap-sort': heapSortAlgorithm,
+  'merge-sort': mergeSortAlgorithm,
 };
 
 export const ALGORITHM_LIST: AlgorithmDefinition[] = [
@@ -31,6 +33,7 @@ export const ALGORITHM_LIST: AlgorithmDefinition[] = [
   pancakeSortAlgorithm,
   quickSortAlgorithm,
   heapSortAlgorithm,
+  mergeSortAlgorithm,
 ];
 
 export const LANGUAGE_LABELS: Record<LanguageId, string> = {
