@@ -1,4 +1,4 @@
-export type AlgorithmId = 'bubble-sort';
+export type AlgorithmId = 'bubble-sort' | 'selection-sort';
 
 export type LanguageId = 'go';
 
