@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type {
   CodeImplementation,
@@ -76,6 +76,7 @@ export function CodeInspector({
   spaceComplexity,
   step,
 }: CodeInspectorProps) {
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeLine = implementation.lineMap[step.lineKey] ?? -1;
   const annotations = implementation.getInlineAnnotations(step);
   const activeTheme = getActiveRowTheme(step.action);
@@ -87,6 +88,24 @@ export function CodeInspector({
       ),
     [implementation],
   );
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const activeRow = container.querySelector<HTMLElement>('[data-active-line="true"]');
+    if (!activeRow) return;
+
+    const rowTop = activeRow.offsetTop;
+    const rowBottom = rowTop + activeRow.offsetHeight;
+    const viewTop = container.scrollTop;
+    const viewBottom = viewTop + container.clientHeight;
+
+    if (rowTop < viewTop + 16) {
+      container.scrollTop = Math.max(0, rowTop - 16);
+    } else if (rowBottom > viewBottom - 16) {
+      container.scrollTop = rowBottom - container.clientHeight + 16;
+    }
+  }, [activeLine, implementation]);
 
   return (
     <section
@@ -104,7 +123,7 @@ export function CodeInspector({
         </span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto py-2">
+      <div ref={scrollContainerRef} className="relative min-h-0 flex-1 overflow-auto py-2">
         <div className="min-w-max font-mono text-[13px] leading-6">
           {tokenizedLines.map((tokens, idx) => {
             const lineNumber = idx + 1;

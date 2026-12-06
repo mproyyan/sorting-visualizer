@@ -43,6 +43,13 @@ export interface PointerMarker {
 
 export type ExpressionTone = 'default' | 'compare' | 'swap' | 'accent' | 'done';
 
+export interface ActiveRange {
+  start: number;
+  end: number;
+  label: string;
+  tone?: HighlightTone;
+}
+
 export interface SortStep {
   stepNumber: number;
   action: StepAction;
@@ -52,6 +59,7 @@ export interface SortStep {
   swapping: number[] | null;
   accentIndices: number[];
   flipRange: [number, number] | null;
+  activeRange?: ActiveRange | null;
   sortedIndices: number[];
   variables: WatchVariable[];
   pointers: PointerMarker[];

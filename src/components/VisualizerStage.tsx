@@ -60,6 +60,19 @@ function getPointerClass(tone: HighlightTone | undefined): string {
   return 'bg-[#F1F5F9] text-[#334155] ring-1 ring-[#CBD5E1]';
 }
 
+function getRangeBracketClass(tone: HighlightTone | undefined): string {
+  if (tone === 'swap') {
+    return 'border-[#2563EB]/60 bg-[#EFF6FF]/60 text-[#1D4ED8]';
+  }
+  if (tone === 'accent') {
+    return 'border-[#4F46E5]/50 bg-[#EEF2FF]/70 text-[#4338CA]';
+  }
+  if (tone === 'compare') {
+    return 'border-[#F59E0B]/60 bg-[#FEF3C7]/60 text-[#B45309]';
+  }
+  return 'border-[#94A3B8]/60 bg-[#F8FAFC] text-[#475569]';
+}
+
 export function VisualizerStage({ step }: VisualizerStageProps) {
   const {
     array,
@@ -67,6 +80,7 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
     swapping,
     accentIndices,
     flipRange,
+    activeRange,
     sortedIndices,
     pointers,
     action,
@@ -139,7 +153,7 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
       {/* Bar stage */}
       <div className="flex flex-1 flex-col justify-center px-4 py-6 lg:px-8">
         <div className="mx-auto w-full max-w-3xl">
-          {/* Flip prefix bracket indicator */}
+          {/* Flip or active subarray bracket indicator */}
           <div className="relative mb-2 h-5">
             {flipRange !== null ? (
               <div
@@ -150,6 +164,18 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
                 }}
               >
                 flip({flipRange[0]}..{flipRange[1]})
+              </div>
+            ) : activeRange ? (
+              <div
+                className={`absolute top-0 flex items-center justify-center truncate border-t-2 border-x pt-0.5 px-1 text-[11px] font-mono font-medium transition-all duration-300 ${getRangeBracketClass(
+                  activeRange.tone,
+                )}`}
+                style={{
+                  left: `${(activeRange.start / count) * 100}%`,
+                  width: `${((activeRange.end - activeRange.start + 1) / count) * 100}%`,
+                }}
+              >
+                {activeRange.label}
               </div>
             ) : null}
           </div>
