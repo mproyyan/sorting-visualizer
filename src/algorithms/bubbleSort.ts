@@ -2,7 +2,10 @@ import type {
   AlgorithmDefinition,
   ArrayElement,
   CodeImplementation,
+  HighlightTone,
+  PointerMarker,
   SortStep,
+  WatchVariable,
 } from '../types/visualizer';
 
 const GO_SOURCE_LINES = [
@@ -31,24 +34,27 @@ const GO_LINE_MAP: Record<string, number> = {
 
 function getGoInlineAnnotations(step: SortStep): Record<number, string> {
   const annotations: Record<number, string> = {};
-  const { n, i, j, limit } = step.variables;
+  const data = step.inlineData ?? {};
 
-  if (n !== null && step.lineKey !== 'signature') {
-    annotations[2] = `n = ${n}`;
+  if (data.n !== null && data.n !== undefined && step.lineKey !== 'signature') {
+    annotations[2] = `n = ${data.n}`;
   }
-  if (i !== null) {
-    annotations[4] = `i = ${i}`;
+  if (data.i !== null && data.i !== undefined) {
+    annotations[4] = `i = ${data.i}`;
   }
-  if (j !== null && limit !== null) {
-    annotations[5] = `j = ${j}, limit = ${limit}`;
+  if (
+    data.j !== null &&
+    data.j !== undefined &&
+    data.limit !== null &&
+    data.limit !== undefined
+  ) {
+    annotations[5] = `j = ${data.j}, limit = ${data.limit}`;
   }
-  if (step.lineKey === 'compare' && step.comparison) {
-    const { leftValue, rightValue, result } = step.comparison;
-    annotations[6] = `${leftValue} > ${rightValue} → ${result ? 'true' : 'false'}`;
+  if (step.lineKey === 'compare' && data.compareText) {
+    annotations[6] = String(data.compareText);
   }
-  if (step.lineKey === 'swap' && step.swap) {
-    const { beforeLeft, beforeRight } = step.swap;
-    annotations[7] = `${beforeLeft} ↔ ${beforeRight}`;
+  if (step.lineKey === 'swap' && data.swapText) {
+    annotations[7] = String(data.swapText);
   }
   if (step.lineKey === 'done') {
     annotations[11] = 'sorted';
@@ -69,6 +75,42 @@ function cloneArray(items: ArrayElement[]): ArrayElement[] {
   return items.map((item) => ({ ...item }));
 }
 
+function buildVariables(
+  n: number | null,
+  i: number | null,
+  j: number | null,
+  limit: number | null,
+  leftVal: number | null,
+  rightVal: number | null,
+  highlight: HighlightTone = 'none',
+): WatchVariable[] {
+  return [
+    { name: 'n', value: n },
+    { name: 'i', value: i },
+    { name: 'j', value: j },
+    { name: 'n - i - 1', value: limit },
+    {
+      name: 'arr[j]',
+      subtitle: j !== null ? `arr[${j}]` : undefined,
+      value: leftVal,
+      highlight,
+    },
+    {
+      name: 'arr[j+1]',
+      subtitle: j !== null ? `arr[${j + 1}]` : undefined,
+      value: rightVal,
+      highlight,
+    },
+  ];
+}
+
+function buildPairPointers(j: number, tone: HighlightTone): PointerMarker[] {
+  return [
+    { index: j, label: 'j', tone },
+    { index: j + 1, label: 'j+1', tone },
+  ];
+}
+
 export function generateBubbleSortSteps(values: number[]): SortStep[] {
   const work: ArrayElement[] = values.map((value, idx) => ({ id: idx, value }));
   const n = work.length;
@@ -77,7 +119,12 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
   let comparisonsCount = 0;
   let swapsCount = 0;
 
-  const pushStep = (partial: Omit<SortStep, 'stepNumber' | 'array' | 'sortedIndices' | 'comparisonsCount' | 'swapsCount'>) => {
+  const pushStep = (
+    partial: Omit<
+      SortStep,
+      'stepNumber' | 'array' | 'sortedIndices' | 'comparisonsCount' | 'swapsCount'
+    >,
+  ) => {
     steps.push({
       ...partial,
       stepNumber: steps.length + 1,
@@ -93,18 +140,14 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
     lineKey: 'signature',
     comparing: null,
     swapping: null,
-    variables: {
-      n: null,
-      i: null,
-      j: null,
-      limit: null,
-      leftVal: null,
-      rightVal: null,
-    },
-    pointers: {},
-    comparison: null,
-    swap: null,
+    accentIndices: [],
+    flipRange: null,
+    variables: buildVariables(null, null, null, null, null, null),
+    pointers: [],
+    expression: 'Waiting for step execution',
+    expressionTone: 'default',
     description: `Enter bubbleSort with ${n} elements`,
+    inlineData: {},
   });
 
   pushStep({
@@ -112,18 +155,14 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
     lineKey: 'init_n',
     comparing: null,
     swapping: null,
-    variables: {
-      n,
-      i: null,
-      j: null,
-      limit: null,
-      leftVal: null,
-      rightVal: null,
-    },
-    pointers: {},
-    comparison: null,
-    swap: null,
+    accentIndices: [],
+    flipRange: null,
+    variables: buildVariables(n, null, null, null, null, null),
+    pointers: [],
+    expression: `n := len(arr)  ⇒  ${n}`,
+    expressionTone: 'default',
     description: `Initialize array length n = ${n}`,
+    inlineData: { n },
   });
 
   for (let i = 0; i < n; i++) {
@@ -134,43 +173,36 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
       lineKey: 'outer_loop',
       comparing: null,
       swapping: null,
-      variables: {
-        n,
-        i,
-        j: null,
-        limit,
-        leftVal: null,
-        rightVal: null,
-      },
-      pointers: { i, boundary: limit },
-      comparison: null,
-      swap: null,
+      accentIndices: [],
+      flipRange: null,
+      variables: buildVariables(n, i, null, limit, null, null),
+      pointers: [],
+      expression: `Pass i = ${i}: inner loop runs for j < ${limit}`,
+      expressionTone: 'default',
       description: `Pass i = ${i}: compare adjacent pairs up to index ${limit}`,
+      inlineData: { n, i, limit },
     });
 
     for (let j = 0; j < limit; j++) {
+      const curLeft = work[j].value;
+      const curRight = work[j + 1].value;
+
       pushStep({
         action: 'inner-loop',
         lineKey: 'inner_loop',
         comparing: null,
         swapping: null,
-        variables: {
-          n,
-          i,
-          j,
-          limit,
-          leftVal: work[j].value,
-          rightVal: work[j + 1].value,
-        },
-        pointers: { i, j, jNext: j + 1, boundary: limit },
-        comparison: null,
-        swap: null,
-        description: `Select window j = ${j} (${work[j].value}) and j+1 = ${j + 1} (${work[j + 1].value})`,
+        accentIndices: [],
+        flipRange: null,
+        variables: buildVariables(n, i, j, limit, curLeft, curRight),
+        pointers: buildPairPointers(j, 'none'),
+        expression: `Inspecting pair arr[${j}] (${curLeft}) and arr[${j + 1}] (${curRight})`,
+        expressionTone: 'default',
+        description: `Select window j = ${j} (${curLeft}) and j+1 = ${j + 1} (${curRight})`,
+        inlineData: { n, i, j, limit },
       });
 
-      const leftValue = work[j].value;
-      const rightValue = work[j + 1].value;
-      const shouldSwap = leftValue > rightValue;
+      const shouldSwap = curLeft > curRight;
       comparisonsCount += 1;
 
       pushStep({
@@ -178,30 +210,23 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
         lineKey: 'compare',
         comparing: [j, j + 1],
         swapping: null,
-        variables: {
+        accentIndices: [],
+        flipRange: null,
+        variables: buildVariables(n, i, j, limit, curLeft, curRight, 'compare'),
+        pointers: buildPairPointers(j, 'compare'),
+        expression: `arr[${j}] > arr[${j + 1}]  ⇒  ${curLeft} > ${curRight}  ⇒  ${shouldSwap ? 'true (swap)' : 'false (keep)'}`,
+        expressionTone: shouldSwap ? 'compare' : 'default',
+        description: `arr[${j}] (${curLeft}) > arr[${j + 1}] (${curRight}) → ${shouldSwap ? 'true, swap' : 'false, keep order'}`,
+        inlineData: {
           n,
           i,
           j,
           limit,
-          leftVal: leftValue,
-          rightVal: rightValue,
+          compareText: `${curLeft} > ${curRight} → ${shouldSwap ? 'true' : 'false'}`,
         },
-        pointers: { i, j, jNext: j + 1, boundary: limit },
-        comparison: {
-          leftIndex: j,
-          rightIndex: j + 1,
-          leftValue,
-          rightValue,
-          operator: '>',
-          result: shouldSwap,
-        },
-        swap: null,
-        description: `arr[${j}] (${leftValue}) > arr[${j + 1}] (${rightValue}) → ${shouldSwap ? 'true, swap' : 'false, keep order'}`,
       });
 
       if (shouldSwap) {
-        const beforeLeft = work[j].value;
-        const beforeRight = work[j + 1].value;
         const temp = work[j];
         work[j] = work[j + 1];
         work[j + 1] = temp;
@@ -212,23 +237,20 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
           lineKey: 'swap',
           comparing: null,
           swapping: [j, j + 1],
-          variables: {
+          accentIndices: [],
+          flipRange: null,
+          variables: buildVariables(n, i, j, limit, work[j].value, work[j + 1].value, 'swap'),
+          pointers: buildPairPointers(j, 'swap'),
+          expression: `arr[${j}] ↔ arr[${j + 1}]  ⇒  ${curLeft} ↔ ${curRight}`,
+          expressionTone: 'swap',
+          description: `Swap arr[${j}] and arr[${j + 1}] (${curLeft} ↔ ${curRight})`,
+          inlineData: {
             n,
             i,
             j,
             limit,
-            leftVal: work[j].value,
-            rightVal: work[j + 1].value,
+            swapText: `${curLeft} ↔ ${curRight}`,
           },
-          pointers: { i, j, jNext: j + 1, boundary: limit },
-          comparison: null,
-          swap: {
-            leftIndex: j,
-            rightIndex: j + 1,
-            beforeLeft,
-            beforeRight,
-          },
-          description: `Swap arr[${j}] and arr[${j + 1}] (${beforeLeft} ↔ ${beforeRight})`,
         });
       }
     }
@@ -250,18 +272,14 @@ export function generateBubbleSortSteps(values: number[]): SortStep[] {
     lineKey: 'done',
     comparing: null,
     swapping: null,
-    variables: {
-      n,
-      i: n,
-      j: null,
-      limit: null,
-      leftVal: null,
-      rightVal: null,
-    },
-    pointers: {},
-    comparison: null,
-    swap: null,
+    accentIndices: [],
+    flipRange: null,
+    variables: buildVariables(n, n, null, null, null, null),
+    pointers: [],
+    expression: `Sorted ${n} elements`,
+    expressionTone: 'done',
     description: `Array sorted in ${comparisonsCount} comparisons and ${swapsCount} swaps`,
+    inlineData: { n, i: n },
   });
 
   return steps;
@@ -272,6 +290,7 @@ export const bubbleSortAlgorithm: AlgorithmDefinition = {
   name: 'Bubble Sort',
   timeComplexity: 'O(n²)',
   spaceComplexity: 'O(1)',
+  secondaryStatLabel: 'Swaps',
   generateSteps: generateBubbleSortSteps,
   implementations: {
     go: goImplementation,

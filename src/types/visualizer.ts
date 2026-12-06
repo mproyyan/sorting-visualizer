@@ -14,48 +14,27 @@ export type StepAction =
   | 'inner-loop'
   | 'compare'
   | 'swap'
+  | 'write'
+  | 'select'
+  | 'flip'
   | 'done';
 
-export type BubbleSortLineKey =
-  | 'signature'
-  | 'init_n'
-  | 'outer_loop'
-  | 'inner_loop'
-  | 'compare'
-  | 'swap'
-  | 'done';
+export type HighlightTone = 'none' | 'compare' | 'swap' | 'accent';
 
-export interface VariableSnapshot {
-  n: number | null;
-  i: number | null;
-  j: number | null;
-  limit: number | null;
-  leftVal: number | null;
-  rightVal: number | null;
+export interface WatchVariable {
+  name: string;
+  value: string | number | boolean | null;
+  subtitle?: string;
+  highlight?: HighlightTone;
 }
 
-export interface ComparisonInfo {
-  leftIndex: number;
-  rightIndex: number;
-  leftValue: number;
-  rightValue: number;
-  operator: '>';
-  result: boolean;
+export interface PointerMarker {
+  index: number;
+  label: string;
+  tone?: HighlightTone;
 }
 
-export interface SwapInfo {
-  leftIndex: number;
-  rightIndex: number;
-  beforeLeft: number;
-  beforeRight: number;
-}
-
-export interface PointerSnapshot {
-  i?: number;
-  j?: number;
-  jNext?: number;
-  boundary?: number;
-}
+export type ExpressionTone = 'default' | 'compare' | 'swap' | 'accent' | 'done';
 
 export interface SortStep {
   stepNumber: number;
@@ -63,15 +42,18 @@ export interface SortStep {
   lineKey: string;
   array: ArrayElement[];
   comparing: [number, number] | null;
-  swapping: [number, number] | null;
+  swapping: number[] | null;
+  accentIndices: number[];
+  flipRange: [number, number] | null;
   sortedIndices: number[];
-  variables: VariableSnapshot;
-  pointers: PointerSnapshot;
-  comparison: ComparisonInfo | null;
-  swap: SwapInfo | null;
+  variables: WatchVariable[];
+  pointers: PointerMarker[];
+  expression: string;
+  expressionTone: ExpressionTone;
   comparisonsCount: number;
   swapsCount: number;
   description: string;
+  inlineData?: Record<string, string | number | boolean | null>;
 }
 
 export interface CodeImplementation {
@@ -134,6 +116,7 @@ export interface AlgorithmDefinition {
   name: string;
   timeComplexity: string;
   spaceComplexity: string;
+  secondaryStatLabel?: string;
   generateSteps: (values: number[]) => SortStep[];
   implementations: Partial<Record<LanguageId, CodeImplementation>>;
   explanation: AlgorithmExplanation;

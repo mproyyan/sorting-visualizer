@@ -38,12 +38,20 @@ function getActiveRowTheme(action: StepAction): {
       annotationClass: 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]/40',
     };
   }
-  if (action === 'swap') {
+  if (action === 'swap' || action === 'write' || action === 'flip') {
     return {
       rowBg: 'bg-[#EFF6FF]',
       accentBar: 'border-l-2 border-l-[#2563EB]',
       chevronColor: 'text-[#2563EB]',
       annotationClass: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#2563EB]/30',
+    };
+  }
+  if (action === 'select') {
+    return {
+      rowBg: 'bg-[#EEF2FF]',
+      accentBar: 'border-l-2 border-l-[#4F46E5]',
+      chevronColor: 'text-[#4F46E5]',
+      annotationClass: 'bg-[#EEF2FF] text-[#4338CA] border-[#4F46E5]/30',
     };
   }
   if (action === 'done') {

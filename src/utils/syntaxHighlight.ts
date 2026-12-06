@@ -14,9 +14,21 @@ export interface Token {
   type: TokenType;
 }
 
-const GO_KEYWORDS = new Set(['func', 'for', 'if', 'else', 'return', 'var', 'const', 'range']);
+const GO_KEYWORDS = new Set([
+  'func',
+  'for',
+  'if',
+  'else',
+  'return',
+  'var',
+  'const',
+  'range',
+  'break',
+  'continue',
+]);
 const GO_TYPES = new Set(['int', 'string', 'bool', 'float64', 'byte']);
 const GO_BUILTINS = new Set(['len', 'cap', 'append', 'make', 'copy']);
+const GO_LITERALS = new Set(['true', 'false', 'nil']);
 
 const TOKEN_REGEX =
   /([A-Za-z_][A-Za-z0-9_]*|\d+|:=|==|!=|<=|>=|&&|\|\||\+\+|--|[+\-*/%<>=!&|]+|\s+|[^\sA-Za-z0-9_+\-*/%<>=!&|]+)/g;
@@ -32,7 +44,7 @@ export function tokenizeLine(line: string, language: LanguageId): Token[] {
   }
 
   return matches.map((part, index) => {
-    if (/^\d+$/.test(part)) {
+    if (/^\d+$/.test(part) || GO_LITERALS.has(part)) {
       return { text: part, type: 'number' };
     }
     if (GO_KEYWORDS.has(part)) {

@@ -1,4 +1,4 @@
-import type { SortStep, StepAction } from '../types/visualizer';
+import type { HighlightTone, PointerMarker, SortStep, StepAction } from '../types/visualizer';
 
 interface VisualizerStageProps {
   step: SortStep;
@@ -29,23 +29,67 @@ const ACTION_BADGE_MAP: Record<StepAction, { label: string; className: string }>
     label: 'Swap',
     className: 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#1D4ED8]',
   },
+  write: {
+    label: 'Write',
+    className: 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#1D4ED8]',
+  },
+  select: {
+    label: 'Select',
+    className: 'border-[#4F46E5]/30 bg-[#EEF2FF] text-[#4338CA]',
+  },
+  flip: {
+    label: 'Flip',
+    className: 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#1D4ED8]',
+  },
   done: {
     label: 'Done',
     className: 'border-[#059669]/30 bg-[#D1FAE5] text-[#065F46]',
   },
 };
 
+function getPointerClass(tone: HighlightTone | undefined): string {
+  if (tone === 'swap') {
+    return 'bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#2563EB]/30';
+  }
+  if (tone === 'compare') {
+    return 'bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#F59E0B]/40';
+  }
+  if (tone === 'accent') {
+    return 'bg-[#EEF2FF] text-[#4338CA] ring-1 ring-[#4F46E5]/30';
+  }
+  return 'bg-[#F1F5F9] text-[#334155] ring-1 ring-[#CBD5E1]';
+}
+
 export function VisualizerStage({ step }: VisualizerStageProps) {
-  const { array, comparing, swapping, sortedIndices, pointers, action, description } = step;
+  const {
+    array,
+    comparing,
+    swapping,
+    accentIndices,
+    flipRange,
+    sortedIndices,
+    pointers,
+    action,
+    description,
+  } = step;
+
   const count = array.length;
   const maxValue = Math.max(...array.map((item) => item.value), 1);
   const badge = ACTION_BADGE_MAP[action];
 
   const sortedSet = new Set(sortedIndices);
-  const firstSortedIndex =
-    sortedIndices.length > 0 && sortedIndices.length < count
-      ? Math.min(...sortedIndices)
-      : null;
+  const swapSet = new Set(swapping ?? []);
+  const accentSet = new Set(accentIndices);
+
+  const pointersByIndex = new Map<number, PointerMarker[]>();
+  for (const pointer of pointers) {
+    const existing = pointersByIndex.get(pointer.index);
+    if (existing) {
+      existing.push(pointer);
+    } else {
+      pointersByIndex.set(pointer.index, [pointer]);
+    }
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-white">
@@ -74,8 +118,14 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-xs bg-[#2563EB]" aria-hidden="true" />
-            Swap
+            Swap / Write
           </span>
+          {accentIndices.length > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-[#6366F1]" aria-hidden="true" />
+              Focus
+            </span>
+          ) : null}
           <span className="inline-flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-xs border border-[#059669] bg-[#D1FAE5]"
@@ -89,30 +139,23 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
       {/* Bar stage */}
       <div className="flex flex-1 flex-col justify-center px-4 py-6 lg:px-8">
         <div className="mx-auto w-full max-w-3xl">
-          {/* Sorted boundary subtle label */}
+          {/* Flip prefix bracket indicator */}
           <div className="relative mb-2 h-5">
-            {firstSortedIndex !== null ? (
+            {flipRange !== null ? (
               <div
-                className="absolute top-0 flex items-center gap-1.5 text-[11px] font-medium text-[#059669] transition-all duration-300"
-                style={{ left: `${(firstSortedIndex / count) * 100}%` }}
+                className="absolute top-0 flex items-center justify-center border-t-2 border-x border-[#2563EB]/60 bg-[#EFF6FF]/60 pt-0.5 text-[11px] font-mono font-medium text-[#1D4ED8] transition-all duration-300"
+                style={{
+                  left: `${(flipRange[0] / count) * 100}%`,
+                  width: `${((flipRange[1] - flipRange[0] + 1) / count) * 100}%`,
+                }}
               >
-                <span className="h-3 w-px bg-[#059669]/60" aria-hidden="true" />
-                <span>Sorted</span>
+                flip({flipRange[0]}..{flipRange[1]})
               </div>
             ) : null}
           </div>
 
           {/* Bars container */}
           <div className="relative h-56 w-full sm:h-64">
-            {/* Sorted boundary vertical guide */}
-            {firstSortedIndex !== null ? (
-              <div
-                className="pointer-events-none absolute bottom-0 top-0 z-0 border-l border-dashed border-[#059669]/50 transition-all duration-300"
-                style={{ left: `${(firstSortedIndex / count) * 100}%` }}
-                aria-hidden="true"
-              />
-            ) : null}
-
             {/* Baseline */}
             <div
               className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-[#E5E7EB]"
@@ -120,12 +163,12 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
             />
 
             {array.map((element, index) => {
-              const isSwapping =
-                swapping !== null && (swapping[0] === index || swapping[1] === index);
+              const isSwapping = swapSet.has(index);
               const isComparing =
                 !isSwapping &&
                 comparing !== null &&
                 (comparing[0] === index || comparing[1] === index);
+              const isAccent = !isSwapping && !isComparing && accentSet.has(index);
               const isSorted = sortedSet.has(index);
 
               const heightPercent = Math.max(12, Math.round((element.value / maxValue) * 100));
@@ -139,6 +182,9 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
               } else if (isComparing) {
                 barStyles = 'bg-[#F59E0B] border-[#D97706]';
                 valueColor = 'text-[#B45309] font-semibold';
+              } else if (isAccent) {
+                barStyles = 'bg-[#6366F1] border-[#4F46E5]';
+                valueColor = 'text-[#4338CA] font-semibold';
               } else if (isSorted) {
                 barStyles = 'bg-[#D1FAE5] border-t-2 border-x border-b border-[#059669]';
                 valueColor = 'text-[#065F46] font-medium';
@@ -172,9 +218,8 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
           {/* Index strip & active pointers */}
           <div className="mt-2 grid" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
             {array.map((_, index) => {
-              const isJ = pointers.j === index;
-              const isJNext = pointers.jNext === index;
-              const isActiveSlot = isJ || isJNext;
+              const slotPointers = pointersByIndex.get(index) ?? [];
+              const isActiveSlot = slotPointers.length > 0;
 
               return (
                 <div key={index} className="flex flex-col items-center gap-1 pt-1">
@@ -186,33 +231,17 @@ export function VisualizerStage({ step }: VisualizerStageProps) {
                     {index}
                   </span>
 
-                  <div className="flex min-h-6 items-center justify-center">
-                    {isJ ? (
+                  <div className="flex min-h-6 flex-wrap items-center justify-center gap-0.5">
+                    {slotPointers.map((pointer) => (
                       <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none ${
-                          action === 'swap'
-                            ? 'bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#2563EB]/30'
-                            : action === 'compare'
-                              ? 'bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#F59E0B]/40'
-                              : 'bg-[#F1F5F9] text-[#334155] ring-1 ring-[#CBD5E1]'
-                        }`}
+                        key={`${pointer.index}-${pointer.label}`}
+                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none ${getPointerClass(
+                          pointer.tone,
+                        )}`}
                       >
-                        j
+                        {pointer.label}
                       </span>
-                    ) : null}
-                    {isJNext ? (
-                      <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none ${
-                          action === 'swap'
-                            ? 'bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#2563EB]/30'
-                            : action === 'compare'
-                              ? 'bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#F59E0B]/40'
-                              : 'bg-[#F1F5F9] text-[#334155] ring-1 ring-[#CBD5E1]'
-                        }`}
-                      >
-                        j+1
-                      </span>
-                    ) : null}
+                    ))}
                   </div>
                 </div>
               );

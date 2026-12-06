@@ -211,7 +211,10 @@ export default function App() {
             spaceComplexity={algorithm.spaceComplexity}
             step={currentStep}
           />
-          <VariableWatch step={currentStep} />
+          <VariableWatch
+            step={currentStep}
+            secondaryStatLabel={algorithm.secondaryStatLabel}
+          />
         </aside>
       </main>
 
