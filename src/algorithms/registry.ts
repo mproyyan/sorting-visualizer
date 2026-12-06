@@ -2,6 +2,7 @@ import type { AlgorithmDefinition, AlgorithmId, LanguageId } from '../types/visu
 import { bubbleSortAlgorithm } from './bubbleSort';
 import { gnomeSortAlgorithm } from './gnomeSort';
 import { insertionSortAlgorithm } from './insertionSort';
+import { oddEvenSortAlgorithm } from './oddEvenSort';
 import { selectionSortAlgorithm } from './selectionSort';
 import { shakerSortAlgorithm } from './shakerSort';
 
@@ -11,6 +12,7 @@ export const ALGORITHMS: Record<AlgorithmId, AlgorithmDefinition> = {
   'insertion-sort': insertionSortAlgorithm,
   'gnome-sort': gnomeSortAlgorithm,
   'shaker-sort': shakerSortAlgorithm,
+  'odd-even-sort': oddEvenSortAlgorithm,
 };
 
 export const ALGORITHM_LIST: AlgorithmDefinition[] = [
@@ -19,6 +21,7 @@ export const ALGORITHM_LIST: AlgorithmDefinition[] = [
   insertionSortAlgorithm,
   gnomeSortAlgorithm,
   shakerSortAlgorithm,
+  oddEvenSortAlgorithm,
 ];
 
 export const LANGUAGE_LABELS: Record<LanguageId, string> = {

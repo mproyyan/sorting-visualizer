@@ -3,7 +3,8 @@ export type AlgorithmId =
   | 'selection-sort'
   | 'insertion-sort'
   | 'gnome-sort'
-  | 'shaker-sort';
+  | 'shaker-sort'
+  | 'odd-even-sort';
 
 export type LanguageId = 'go';
 
