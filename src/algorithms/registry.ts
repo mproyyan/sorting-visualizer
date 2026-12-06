@@ -1,6 +1,7 @@
 import type { AlgorithmDefinition, AlgorithmId, LanguageId } from '../types/visualizer';
 import { bubbleSortAlgorithm } from './bubbleSort';
 import { gnomeSortAlgorithm } from './gnomeSort';
+import { heapSortAlgorithm } from './heapSort';
 import { insertionSortAlgorithm } from './insertionSort';
 import { oddEvenSortAlgorithm } from './oddEvenSort';
 import { pancakeSortAlgorithm } from './pancakeSort';
@@ -17,6 +18,7 @@ export const ALGORITHMS: Record<AlgorithmId, AlgorithmDefinition> = {
   'odd-even-sort': oddEvenSortAlgorithm,
   'pancake-sort': pancakeSortAlgorithm,
   'quick-sort': quickSortAlgorithm,
+  'heap-sort': heapSortAlgorithm,
 };
 
 export const ALGORITHM_LIST: AlgorithmDefinition[] = [
@@ -28,6 +30,7 @@ export const ALGORITHM_LIST: AlgorithmDefinition[] = [
   oddEvenSortAlgorithm,
   pancakeSortAlgorithm,
   quickSortAlgorithm,
+  heapSortAlgorithm,
 ];
 
 export const LANGUAGE_LABELS: Record<LanguageId, string> = {

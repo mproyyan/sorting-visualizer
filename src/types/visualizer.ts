@@ -6,7 +6,8 @@ export type AlgorithmId =
   | 'shaker-sort'
   | 'odd-even-sort'
   | 'pancake-sort'
-  | 'quick-sort';
+  | 'quick-sort'
+  | 'heap-sort';
 
 export type LanguageId = 'go';
 
